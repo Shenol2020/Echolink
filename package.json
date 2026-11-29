@@ -9,7 +9,8 @@
     "start:pm2": "pm2 start ecosystem.config.js",
     "dev": "node --max-old-space-size=4096 server.js",
     "test": "node run_integration_tests.js",
-    "benchmark": "node benchmark.js"
+    "benchmark": "node benchmark.js",
+    "loadtest": "node loadtest-10k.js"
   },
   "engines": {
     "node": ">=18"

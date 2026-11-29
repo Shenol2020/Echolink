@@ -43,8 +43,7 @@ if (cluster.isPrimary) {
   const { server } = require('./server');
   const config = require('./lib/config');
 
-  server.listen(config.PORT, () => {
+  server.listen(config.PORT, '0.0.0.0', 8192, () => {
     console.log(`[cluster] Worker ${process.pid} listening on port ${config.PORT}`);
   });
 }
-
