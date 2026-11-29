@@ -1,607 +1,1124 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Crowd Lights — Control</title>
-<style>
-  :root {
-    --bg: #0b0d10;
-    --panel: #14171c;
-    --panel-2: #191d24;
-    --line: #262b33;
-    --text: #e8eaed;
-    --muted: #8a909c;
-    --accent: #ff5a36;
-    --green: #4caf7d;
-    --mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
-    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    min-height: 100vh;
-    padding: 24px 20px 100px;
-  }
-  .wrap { max-width: 1100px; margin: 0 auto; }
-  .top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .eyebrow {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-  h1 { font-size: 26px; font-weight: 700; margin: 4px 0 0; letter-spacing: -0.01em; }
-  .conn-badge {
-    font-family: var(--mono);
-    font-size: 12px;
-    padding: 7px 12px;
-    border-radius: 100px;
-    border: 1px solid var(--line);
-    color: var(--muted);
-  }
-  .conn-badge.connected { color: var(--green); border-color: #1f5c3f; }
-  .conn-badge.error     { color: #ff5a5a;      border-color: #5c1f1f; }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EchoLink — Lighting Control</title>
+  <style>
+    :root {
+      --bg: #0D0D0D;
+      --surface: #171717;
+      --border: #2E2E2E;
+      --border-strong: #404040;
+      --text: #FAFAFA;
+      --muted: #8A8A8A;
+      --accent: #EF4444;
+      --accent-hover: #DC2626;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --ok: #22C55E;
+      --danger: #EF4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-  section.block {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 22px;
-    margin-bottom: 20px;
-  }
-  .block-title {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 16px;
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  .section-color-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px;
-  }
-  .section-color-card {
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 14px;
-  }
-  .section-color-card .sc-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  .section-color-card .sc-name {
-    font-weight: 700;
-    font-size: 13px;
-  }
-  .section-color-card .sc-meta {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .swatch-dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.15);
-    display: inline-block;
-    flex-shrink: 0;
-  }
-  .sc-picker-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  input[type="color"] {
-    width: 44px; height: 44px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: none;
-    cursor: pointer;
-    padding: 0;
-    flex-shrink: 0;
-  }
-  .sc-swatch-row {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
-  .sc-swatch-btn {
-    width: 26px; height: 26px;
-    border-radius: 6px;
-    border: 1px solid rgba(255,255,255,0.12);
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .sc-swatch-btn:hover { outline: 2px solid var(--text); outline-offset: 2px; }
-  .apply-section-btn {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    background: transparent;
-    border: 1px solid var(--line);
-    color: var(--muted);
-    border-radius: 6px;
-    padding: 6px 10px;
-    cursor: pointer;
-    transition: border-color .12s, color .12s;
-    white-space: nowrap;
-  }
-  .apply-section-btn:hover { border-color: var(--accent); color: var(--text); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  .apply-all-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 14px;
-    flex-wrap: wrap;
-  }
-  .apply-all-btn {
-    background: var(--accent);
-    color: #1a0a05;
-    border: none;
-    border-radius: 8px;
-    padding: 11px 20px;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .apply-all-btn:hover { filter: brightness(1.08); }
-  .apply-all-note { font-size: 12px; color: var(--muted); }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
 
-  .pattern-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 12px;
-  }
-  .pattern-card {
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 16px;
-    cursor: pointer;
-    transition: border-color .15s, transform .1s;
-  }
-  .pattern-card:hover { border-color: var(--accent); }
-  .pattern-card:active { transform: scale(0.98); }
-  .pattern-card .pname { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-  .pattern-card .pdesc { font-size: 12px; color: var(--muted); line-height: 1.4; }
-  .pattern-card.firing { border-color: var(--green); }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
 
-  .pattern-note {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 14px;
-    line-height: 1.5;
-  }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
 
-  .stop-btn {
-    margin-top: 16px;
-    width: 100%;
-    background: transparent;
-    border: 1px solid #5c1f1f;
-    color: #ff8a8a;
-    border-radius: 8px;
-    padding: 12px;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .stop-btn:hover { background: rgba(255,90,90,0.08); }
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
 
-  .lead-control {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 14px;
-  }
-  .lead-control input[type="range"] { width: 160px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-  .empty-note { color: var(--muted); font-size: 13px; }
-</style>
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .nav-link.active {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .total-devices {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .conn-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .conn-status.connected {
+      color: var(--text);
+    }
+
+    .conn-status.connected .conn-dot {
+      background: var(--ok);
+    }
+
+    .conn-status.error {
+      color: var(--danger);
+    }
+
+    .conn-status.error .conn-dot {
+      background: var(--danger);
+    }
+
+    .signout-btn {
+      height: 34px;
+      padding: 0 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .signout-btn:hover {
+      background: var(--bg);
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .page-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stop-btn {
+      height: 44px;
+      padding: 0 20px;
+      background: var(--surface);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: 8px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stop-btn:hover:not(:disabled) {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .stop-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .panel-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .master-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .master-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .master-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .swatch-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .swatch-btn:hover {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .swatch-btn.selected {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 44px;
+      padding: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .primary-btn {
+      position: relative;
+      transition: all 0.3s ease-in-out;
+      box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.2);
+      padding-block: 0.5rem;
+      padding-inline: 1.25rem;
+      background-color: var(--accent);
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffffff;
+      gap: 10px;
+      font-family: var(--font);
+      font-weight: bold;
+      border: 3px solid #ffffff4d;
+      outline: none;
+      overflow: hidden;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .primary-btn .icon {
+      width: 24px;
+      height: 24px;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      border-color: #ffffff99;
+    }
+
+    .primary-btn:hover:not(:disabled) .icon {
+      transform: translate(4px);
+    }
+
+    .primary-btn:hover:not(:disabled)::before {
+      animation: shine 1.5s ease-out infinite;
+    }
+
+    .primary-btn::before {
+      content: "";
+      position: absolute;
+      width: 100px;
+      height: 100%;
+      background-image: linear-gradient(
+        120deg,
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0.8),
+        rgba(255, 255, 255, 0) 70%
+      );
+      top: 0;
+      left: -100px;
+      opacity: 0.6;
+    }
+
+    @keyframes shine {
+      0% {
+        left: -100px;
+      }
+
+      60% {
+        left: 100%;
+      }
+
+      to {
+        left: 100%;
+      }
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .sc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sc-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .sc-count {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sc-live-bar {
+      height: 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .sc-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sc-hex {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-transform: uppercase;
+      min-width: 66px;
+    }
+
+    .sc-send-btn {
+      margin-left: auto;
+      height: 38px;
+      padding: 0 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .sc-send-btn:hover {
+      border-color: var(--text);
+      background: var(--bg);
+    }
+
+    .sc-swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .sc-swatches .swatch-btn {
+      width: 100%;
+      height: 30px;
+    }
+
+    .empty-state {
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+    }
+
+    .empty-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 16px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .lead-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lead-control label {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .lead-control input[type="range"] {
+      width: 150px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .cue-feedback {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .pattern-btn {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pattern-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg);
+    }
+
+    .pattern-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pattern-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .pattern-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 12px 16px;
+      }
+
+      .nav-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+
+      .wrap {
+        padding: 24px 16px 72px;
+      }
+
+      .stop-btn {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div class="wrap">
-  <div class="top-bar">
-    <div>
-      <div class="eyebrow">Crowd Lights · Control</div>
-      <h1>Live session control</h1>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-group">
+        <a href="/dashboard" class="brand">EchoLink</a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/dashboard" class="nav-link">Setup &amp; Status</a>
+          <a href="/control" class="nav-link active" aria-current="page">Lighting Control</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <span class="total-devices" id="total-devices">0 screens</span>
+        <div class="conn-status" id="conn-status">
+          <span class="conn-dot"></span>
+          <span id="conn-text">Connecting...</span>
+        </div>
+        <a href="/login" id="logout-btn" class="signout-btn">Sign out</a>
+      </div>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div class="conn-badge" id="conn-badge">Connecting…</div>
-      <a href="/login" id="logout-btn" style="color:var(--muted);font-family:var(--mono);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:100px;">Log out</a>
+  </header>
+
+  <main class="wrap">
+    <div class="page-header">
+      <div>
+        <h1>Lighting Control</h1>
+
+      </div>
+      <button type="button" class="stop-btn" id="stop-btn">Blackout all</button>
     </div>
-  </div>
 
-  <section class="block">
-    <div class="block-title">Section colors</div>
-    <div class="section-color-grid" id="section-color-grid">
-      <p class="empty-note">No sections yet — go to the dashboard first.</p>
-    </div>
-    <div class="apply-all-row">
-      <button class="apply-all-btn" id="apply-all-btn">Apply all section colors</button>
-      <span class="apply-all-note">Sends each section its own color instantly.</span>
-    </div>
-  </section>
+    <section class="panel" aria-labelledby="colors-heading">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title" id="colors-heading">Section colors</h2>
+          <p class="panel-desc">Choose a color for all sections at once</p>
+        </div>
+      </div>
 
-  <section class="block">
-    <div class="block-title">Synchronized patterns</div>
-    <p class="pattern-note">
-      Patterns run on all sections simultaneously. Each section uses its own color set above —
-      so Front can pulse red while Left strobes blue.
-    </p>
-    <div class="pattern-grid" id="pattern-grid"></div>
-    <div class="lead-control">
-      <label for="lead-ms">Sync lead time</label>
-      <input type="range" id="lead-ms" min="200" max="2000" step="100" value="500" />
-      <span id="lead-ms-label">500 ms</span>
-    </div>
-    <button class="stop-btn" id="stop-btn">Stop pattern / blackout all</button>
-  </section>
-</div>
+      <div class="master-bar" id="master-bar">
+        <div class="master-left">
+          <span class="master-label">All sections</span>
+          <input type="color" id="master-picker" value="#ef4444" aria-label="All sections color picker" />
+          <div class="swatch-list" id="master-swatches"></div>
+        </div>
+        <button type="button" class="primary-btn" id="apply-all-btn">
+          Apply to all sections
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm4.28 10.28a.75.75 0 000-1.06l-3-3a.75.75 0 10-1.06 1.06l1.72 1.72H8.25a.75.75 0 000 1.5h5.69l-1.72 1.72a.75.75 0 101.06 1.06l3-3z" clip-rule="evenodd"></path>
+          </svg>
+        </button>
+      </div>
 
-<script>
-(function () {
-  const connBadge       = document.getElementById('conn-badge');
-  const colorGrid       = document.getElementById('section-color-grid');
-  const applyAllBtn     = document.getElementById('apply-all-btn');
-  const patternGrid     = document.getElementById('pattern-grid');
-  const stopBtn         = document.getElementById('stop-btn');
-  const leadMsSlider    = document.getElementById('lead-ms');
-  const leadMsLabel     = document.getElementById('lead-ms-label');
+      <div class="section-grid" id="section-color-grid"></div>
+      <div class="empty-state" id="empty-state">
+        <p>No sections are configured yet.</p>
+        <a href="/dashboard" class="empty-link">Configure sections</a>
+      </div>
+    </section>
 
-  const PRESET_COLORS = [
-    '#ff5a36', '#ff2d78', '#9b5de5', '#4361ee', '#00b4d8',
-    '#06d6a0', '#ffd166', '#fb8500', '#ffffff', '#000000',
-  ];
+    <section class="panel" aria-labelledby="patterns-heading">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title" id="patterns-heading">Synchronized patterns</h2>
+        </div>
+        <div class="lead-control">
+          <label for="lead-ms">Sync lead time</label>
+          <input type="range" id="lead-ms" min="200" max="2000" step="100" value="500" />
+          <span id="lead-ms-label">500 ms</span>
+        </div>
+      </div>
 
-  let sections     = [];
-  let sectionColors = {};
-  let ws;
-  let wsUrl = null;
-  let reconnectAttempts = 0;
-  let reconnectTimer = null;
 
-  const colorThrottleMap = new Map();
+      <div class="pattern-grid" id="pattern-grid"></div>
+    </section>
+  </main>
 
-  function sendColorThrottled(sectionId, color) {
-    sectionColors[sectionId] = color;
-    let entry = colorThrottleMap.get(sectionId);
-    if (!entry) {
-      entry = { timer: null, lastSent: 0, pendingColor: color };
-      colorThrottleMap.set(sectionId, entry);
-    }
-    entry.pendingColor = color;
-    const now = Date.now();
-    const wait = Math.max(0, 75 - (now - entry.lastSent));
-    if (entry.timer) clearTimeout(entry.timer);
-    entry.timer = setTimeout(() => {
-      entry.lastSent = Date.now();
-      entry.timer = null;
-      sendColorForSection(sectionId, entry.pendingColor);
-    }, wait);
-  }
+  <script>
+    (function () {
+      const connStatus = document.getElementById('conn-status');
+      const connText = document.getElementById('conn-text');
+      const totalDevicesEl = document.getElementById('total-devices');
+      const colorGrid = document.getElementById('section-color-grid');
+      const emptyState = document.getElementById('empty-state');
+      const masterBar = document.getElementById('master-bar');
+      const masterPicker = document.getElementById('master-picker');
+      const masterSwatches = document.getElementById('master-swatches');
+      const applyAllBtn = document.getElementById('apply-all-btn');
+      const patternGrid = document.getElementById('pattern-grid');
+      const stopBtn = document.getElementById('stop-btn');
+      const leadMsSlider = document.getElementById('lead-ms');
+      const leadMsLabel = document.getElementById('lead-ms-label');
+      const cueFeedback = document.getElementById('cue-feedback');
 
-  async function loadConfig() {
-    try {
-      const res  = await fetch('/config');
-      const cfg  = await res.json();
-      wsUrl = cfg.wsUrl;
-    } catch {
-      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      wsUrl = `${proto}://${location.host}/ws`;
-    }
-    connect();
-  }
+      const PRESET_COLORS = [
+        '#ff5a36', '#ff2d78', '#9b5de5', '#4361ee', '#00b4d8',
+        '#06d6a0', '#ffd166', '#fb8500', '#ffffff', '#000000',
+      ];
 
-  function scheduleReconnect() {
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    reconnectAttempts++;
-    const base = Math.min(1000 * Math.pow(1.5, reconnectAttempts - 1), 15000);
-    const jitter = Math.floor(Math.random() * 500);
-    const delay = Math.round(base + jitter);
-    connBadge.textContent = `Reconnecting (#${reconnectAttempts} in ${(delay / 1000).toFixed(1)}s)…`;
-    connBadge.className   = 'conn-badge error';
-    reconnectTimer = setTimeout(connect, delay);
-  }
+      let sections = [];
+      let sectionColors = {};
+      let ws;
+      let wsUrl = null;
+      let reconnectAttempts = 0;
+      let reconnectTimer = null;
 
-  function connect() {
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    ws = new WebSocket(wsUrl);
+      const colorThrottleMap = new Map();
 
-    ws.addEventListener('open', () => {
-      reconnectAttempts = 0;
-      connBadge.textContent = 'Connected';
-      connBadge.className   = 'conn-badge connected';
-      ws.send(JSON.stringify({ type: 'operator-join' }));
-    });
+      function setConnectionState(state, text) {
+        connStatus.className = 'conn-status' + (state ? ` ${state}` : '');
+        connText.textContent = text;
+      }
 
-    ws.addEventListener('close', () => {
-      scheduleReconnect();
-    });
+      function updateTotalDevices() {
+        const total = sections.reduce((sum, s) => sum + (Number(s.connected) || 0), 0);
+        totalDevicesEl.textContent = `${total.toLocaleString()} ${total === 1 ? 'screen' : 'screens'}`;
+      }
 
-    ws.addEventListener('error', () => {
-      connBadge.textContent = 'Connection error';
-      connBadge.className   = 'conn-badge error';
-    });
+      function sendColorThrottled(sectionId, color) {
+        sectionColors[sectionId] = color;
+        updateCardLocalColor(sectionId, color);
+        let entry = colorThrottleMap.get(sectionId);
+        if (!entry) {
+          entry = { timer: null, lastSent: 0, pendingColor: color };
+          colorThrottleMap.set(sectionId, entry);
+        }
+        entry.pendingColor = color;
+        const now = Date.now();
+        const wait = Math.max(0, 75 - (now - entry.lastSent));
+        if (entry.timer) clearTimeout(entry.timer);
+        entry.timer = setTimeout(() => {
+          entry.lastSent = Date.now();
+          entry.timer = null;
+          sendColorForSection(sectionId, entry.pendingColor);
+        }, wait);
+      }
 
-    ws.addEventListener('message', (event) => {
-      const msg = JSON.parse(event.data);
-      if (msg.type === 'sections-ready' || msg.type === 'section-update') {
-        sections = msg.sections;
+      function updateCardLocalColor(sectionId, color) {
+        const card = colorGrid.querySelector(`.section-card[data-section-id="${sectionId}"]`);
+        if (!card) return;
+        const hexEl = card.querySelector('.sc-hex');
+        const picker = card.querySelector('input[type="color"]');
+        if (hexEl) hexEl.textContent = color.toUpperCase();
+        if (picker && document.activeElement !== picker && picker.value.toLowerCase() !== color.toLowerCase()) {
+          picker.value = color;
+        }
+      }
+
+      function initMasterSwatches() {
+        PRESET_COLORS.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.style.backgroundColor = c;
+          btn.title = c.toUpperCase();
+          btn.setAttribute('aria-label', `Set all sections to ${c}`);
+          btn.addEventListener('click', () => {
+            masterPicker.value = c;
+            applyColorToAll(c);
+          });
+          masterSwatches.appendChild(btn);
+        });
+      }
+
+      function applyColorToAll(color) {
+        if (!sections.length) return;
         sections.forEach((s) => {
-          if (!sectionColors[s.id]) sectionColors[s.id] = s.lastColor || '#ff5a36';
+          sectionColors[s.id] = color;
+          updateCardLocalColor(s.id, color);
         });
-        renderColorGrid();
-      } else if (msg.type === 'error') {
-        if (msg.message && msg.message.toLowerCase().includes('unauthorized')) {
-          connBadge.textContent = 'Unauthorized';
-          connBadge.className   = 'conn-badge error';
-          setTimeout(() => { window.location.href = '/login?redirect=' + encodeURIComponent(location.pathname); }, 1500);
-        }
-      }
-    });
-  }
-
-  function renderColorGrid() {
-    if (!sections.length) {
-      colorGrid.innerHTML = '<p class="empty-note">No sections yet — go to the dashboard first.</p>';
-      return;
-    }
-    const emptyNote = colorGrid.querySelector('.empty-note');
-    if (emptyNote) emptyNote.remove();
-
-    const activeIds = new Set(sections.map(s => String(s.id)));
-    colorGrid.querySelectorAll('.section-color-card').forEach((card) => {
-      if (!activeIds.has(card.dataset.sectionId)) card.remove();
-    });
-
-    sections.forEach((s) => {
-      const color = sectionColors[s.id] || '#ff5a36';
-      let card = colorGrid.querySelector(`.section-color-card[data-section-id="${s.id}"]`);
-
-      if (card) {
-        const nameEl = card.querySelector('.sc-name');
-        if (nameEl && nameEl.textContent !== s.name) nameEl.textContent = s.name;
-        const metaEl = card.querySelector('.sc-meta');
-        if (metaEl) {
-          metaEl.innerHTML = `
-            <span class="swatch-dot" style="background:${s.lastColor}"></span>
-            ${s.connected} connected
-          `;
-        }
-        return;
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        const updates = sections.map((s) => ({
+          sectionId: s.id,
+          color,
+        }));
+        ws.send(JSON.stringify({ type: 'set-color', updates }));
+        cueFeedback.textContent = `Sent ${color.toUpperCase()} to all sections.`;
       }
 
-      card = document.createElement('div');
-      card.className = 'section-color-card';
-      card.dataset.sectionId = s.id;
+      async function loadConfig() {
+        try {
+          const res = await fetch('/config');
+          const cfg = await res.json();
+          wsUrl = cfg.wsUrl;
+        } catch {
+          const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+          wsUrl = `${proto}://${location.host}/ws`;
+        }
+        connect();
+      }
 
-      const header = document.createElement('div');
-      header.className = 'sc-header';
-      header.innerHTML = `
-        <span class="sc-name">${s.name}</span>
-        <span class="sc-meta">
-          <span class="swatch-dot" style="background:${s.lastColor}"></span>
-          ${s.connected} connected
-        </span>
-      `;
+      function scheduleReconnect() {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectAttempts++;
+        const base = Math.min(1000 * Math.pow(1.5, reconnectAttempts - 1), 15000);
+        const jitter = Math.floor(Math.random() * 500);
+        const delay = Math.round(base + jitter);
+        setConnectionState('error', `Reconnecting (${(delay / 1000).toFixed(1)}s)...`);
+        reconnectTimer = setTimeout(connect, delay);
+      }
 
-      const pickerRow = document.createElement('div');
-      pickerRow.className = 'sc-picker-row';
+      function connect() {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        ws = new WebSocket(wsUrl);
 
-      const picker = document.createElement('input');
-      picker.type  = 'color';
-      picker.value = color;
-      picker.dataset.sectionId = s.id;
-      picker.addEventListener('input', () => {
-        sendColorThrottled(s.id, picker.value);
+        ws.addEventListener('open', () => {
+          reconnectAttempts = 0;
+          setConnectionState('connected', 'Connected');
+          ws.send(JSON.stringify({ type: 'operator-join' }));
+        });
+
+        ws.addEventListener('close', () => {
+          scheduleReconnect();
+        });
+
+        ws.addEventListener('error', () => {
+          setConnectionState('error', 'Connection error');
+        });
+
+        ws.addEventListener('message', (event) => {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'sections-ready' || msg.type === 'section-update') {
+            sections = msg.sections || [];
+            sections.forEach((s) => {
+              if (!sectionColors[s.id]) {
+                sectionColors[s.id] = (s.lastColor && s.lastColor !== '#000000') ? s.lastColor : '#ef4444';
+              }
+            });
+            updateTotalDevices();
+            renderColorGrid();
+          } else if (msg.type === 'error') {
+            if (msg.message && msg.message.toLowerCase().includes('unauthorized')) {
+              setConnectionState('error', 'Session expired');
+              setTimeout(() => { window.location.href = '/login?redirect=' + encodeURIComponent(location.pathname); }, 1500);
+            } else {
+              cueFeedback.textContent = msg.message || 'Error from server.';
+            }
+          }
+        });
+      }
+
+      function renderColorGrid() {
+        const hasSections = sections.length > 0;
+        emptyState.style.display = hasSections ? 'none' : 'block';
+        masterBar.style.display = hasSections ? 'flex' : 'none';
+        colorGrid.style.display = hasSections ? 'grid' : 'none';
+        applyAllBtn.disabled = !hasSections;
+        stopBtn.disabled = !hasSections;
+
+        if (!hasSections) {
+          colorGrid.innerHTML = '';
+          return;
+        }
+
+        const activeIds = new Set(sections.map((s) => String(s.id)));
+        colorGrid.querySelectorAll('.section-card').forEach((card) => {
+          if (!activeIds.has(card.dataset.sectionId)) card.remove();
+        });
+
+        sections.forEach((s) => {
+          const color = sectionColors[s.id] || '#ef4444';
+          const liveColor = s.lastColor || '#000000';
+          const countLabel = `${Number(s.connected || 0).toLocaleString()} ${s.connected === 1 ? 'screen' : 'screens'}`;
+          let card = colorGrid.querySelector(`.section-card[data-section-id="${s.id}"]`);
+
+          if (card) {
+            const nameEl = card.querySelector('.sc-name');
+            const countEl = card.querySelector('.sc-count');
+            const barEl = card.querySelector('.sc-live-bar');
+            if (nameEl) nameEl.textContent = s.name;
+            if (countEl) countEl.textContent = countLabel;
+            if (barEl) barEl.style.backgroundColor = liveColor;
+            return;
+          }
+
+          card = document.createElement('div');
+          card.className = 'section-card';
+          card.dataset.sectionId = String(s.id);
+
+          const top = document.createElement('div');
+          top.className = 'sc-top';
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'sc-name';
+          nameEl.textContent = s.name;
+
+          const countEl = document.createElement('span');
+          countEl.className = 'sc-count';
+          countEl.textContent = countLabel;
+
+          top.appendChild(nameEl);
+          top.appendChild(countEl);
+
+          const liveBar = document.createElement('div');
+          liveBar.className = 'sc-live-bar';
+          liveBar.title = `Current output: ${liveColor}`;
+          liveBar.style.backgroundColor = liveColor;
+
+          const pickerRow = document.createElement('div');
+          pickerRow.className = 'sc-picker-row';
+
+          const picker = document.createElement('input');
+          picker.type = 'color';
+          picker.value = color;
+          picker.setAttribute('aria-label', `${s.name} color`);
+          picker.addEventListener('input', () => {
+            sendColorThrottled(s.id, picker.value);
+          });
+
+          const hexLabel = document.createElement('span');
+          hexLabel.className = 'sc-hex';
+          hexLabel.textContent = color.toUpperCase();
+
+          const sendBtn = document.createElement('button');
+          sendBtn.type = 'button';
+          sendBtn.className = 'sc-send-btn';
+          sendBtn.textContent = 'Send';
+          sendBtn.addEventListener('click', () => {
+            sendColorForSection(s.id, sectionColors[s.id] || picker.value);
+          });
+
+          pickerRow.appendChild(picker);
+          pickerRow.appendChild(hexLabel);
+          pickerRow.appendChild(sendBtn);
+
+          const swatchRow = document.createElement('div');
+          swatchRow.className = 'sc-swatches';
+          PRESET_COLORS.forEach((c) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'swatch-btn';
+            btn.style.backgroundColor = c;
+            btn.title = c.toUpperCase();
+            btn.setAttribute('aria-label', `Set ${s.name} to ${c}`);
+            btn.addEventListener('click', () => {
+              picker.value = c;
+              sendColorThrottled(s.id, c);
+            });
+            swatchRow.appendChild(btn);
+          });
+
+          card.appendChild(top);
+          card.appendChild(liveBar);
+          card.appendChild(pickerRow);
+          card.appendChild(swatchRow);
+          colorGrid.appendChild(card);
+        });
+      }
+
+      function sendColorForSection(sectionId, color) {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        ws.send(JSON.stringify({
+          type: 'set-color',
+          updates: [{ sectionId, color }],
+        }));
+        const sec = sections.find((item) => item.id === sectionId);
+        const label = sec ? sec.name : `Section ${sectionId}`;
+        cueFeedback.textContent = `Updated ${label} to ${color.toUpperCase()}.`;
+      }
+
+      applyAllBtn.addEventListener('click', () => {
+        applyColorToAll(masterPicker.value);
       });
 
-      const applyBtn = document.createElement('button');
-      applyBtn.className   = 'apply-section-btn';
-      applyBtn.textContent = 'Apply';
-      applyBtn.addEventListener('click', () => {
-        sendColorForSection(s.id, sectionColors[s.id]);
+      leadMsSlider.addEventListener('input', () => {
+        leadMsLabel.textContent = `${leadMsSlider.value} ms`;
       });
 
-      pickerRow.appendChild(picker);
-      pickerRow.appendChild(applyBtn);
+      function currentLeadMs() {
+        return Number(leadMsSlider.value);
+      }
 
-      const swatchRow = document.createElement('div');
-      swatchRow.className = 'sc-swatch-row';
-      PRESET_COLORS.forEach((c) => {
+      function currentSectionColors() {
+        const map = {};
+        sections.forEach((s) => {
+          map[s.id] = sectionColors[s.id] || '#ef4444';
+        });
+        return map;
+      }
+
+      const PATTERNS = [
+        {
+          id: 'solid',
+          name: 'Solid wash',
+          desc: 'Switch all sections to their selected colors at once.',
+          build: () => ({ mode: 'solid' }),
+        },
+        {
+          id: 'strobe',
+          name: 'Strobe',
+          desc: 'Rapid flash between section colors and black.',
+          build: () => ({ mode: 'strobe', intervalMs: 90, durationMs: 4000 }),
+        },
+        {
+          id: 'pulse',
+          name: 'Pulse',
+          desc: 'Smooth sine-wave fade in and out.',
+          build: () => ({ mode: 'pulse', periodMs: 1800, durationMs: 9000 }),
+        },
+        {
+          id: 'heartbeat',
+          name: 'Heartbeat',
+          desc: 'Repeating double-pulse flash.',
+          build: () => ({ mode: 'heartbeat', periodMs: 1100, durationMs: 8800 }),
+        },
+        {
+          id: 'chase',
+          name: 'Chase wave',
+          desc: 'Light sections sequentially in order.',
+          build: () => ({ mode: 'chase', order: sections.map((s) => s.id), stepMs: 180, loops: 4 }),
+        },
+        {
+          id: 'bounce',
+          name: 'Color bounce',
+          desc: 'Single active zone moves back and forth.',
+          build: () => ({ mode: 'bounce', order: sections.map((s) => s.id), stepMs: 160, loops: 3 }),
+        },
+        {
+          id: 'alternate',
+          name: 'Alternate',
+          desc: 'Odd and even sections alternate on beat.',
+          build: () => ({
+            mode: 'alternate',
+            colorB: '#000000',
+            order: sections.map((s) => s.id),
+            intervalMs: 300,
+            durationMs: 6000,
+          }),
+        },
+        {
+          id: 'rainbow',
+          name: 'Rainbow cycle',
+          desc: 'Full-spectrum rotation across all devices.',
+          build: () => ({ mode: 'rainbow', periodMs: 4000, durationMs: 12000 }),
+        },
+        {
+          id: 'sparkle',
+          name: 'Sparkle',
+          desc: 'Random flicker between section color, white, and black.',
+          build: () => ({ mode: 'sparkle', intervalMs: 220, durationMs: 8000 }),
+        },
+        {
+          id: 'countdown',
+          name: 'Countdown flash',
+          desc: 'Accelerating flashes ending in a solid hold.',
+          build: () => ({ mode: 'countdown', flashes: 5 }),
+        },
+        {
+          id: 'wave-reverse',
+          name: 'Reverse wave',
+          desc: 'Sequential chase in reverse order.',
+          build: () => ({
+            mode: 'chase',
+            order: sections.map((s) => s.id).reverse(),
+            stepMs: 220,
+            loops: 2,
+          }),
+        },
+        {
+          id: 'buildup',
+          name: 'Build-up fade',
+          desc: 'Gradual 8-second fade from black to section colors.',
+          build: () => ({ mode: 'buildup', durationMs: 8000 }),
+        },
+      ];
+
+      PATTERNS.forEach((p) => {
         const btn = document.createElement('button');
-        btn.className        = 'sc-swatch-btn';
-        btn.style.background = c;
-        btn.title            = c;
+        btn.type = 'button';
+        btn.className = 'pattern-btn';
+
+        const name = document.createElement('div');
+        name.className = 'pattern-name';
+        name.textContent = p.name;
+
+        const desc = document.createElement('div');
+        desc.className = 'pattern-desc';
+        desc.textContent = p.desc;
+
+        btn.appendChild(name);
+        btn.appendChild(desc);
+
         btn.addEventListener('click', () => {
-          picker.value        = c;
-          sendColorThrottled(s.id, c);
+          if (!ws || ws.readyState !== WebSocket.OPEN) return;
+          if (!sections.length) {
+            cueFeedback.textContent = 'Configure sections before sending patterns.';
+            return;
+          }
+          document.querySelectorAll('.pattern-btn').forEach((el) => el.classList.remove('active'));
+          btn.classList.add('active');
+          const leadMs = currentLeadMs();
+          ws.send(JSON.stringify({
+            type: 'scheduled-command',
+            targets: 'all',
+            command: p.build(),
+            sectionColors: currentSectionColors(),
+            leadMs,
+          }));
+          cueFeedback.textContent = `Triggered ${p.name} (${leadMs} ms lead time).`;
         });
-        swatchRow.appendChild(btn);
+
+        patternGrid.appendChild(btn);
       });
 
-      card.appendChild(header);
-      card.appendChild(pickerRow);
-      card.appendChild(swatchRow);
-      colorGrid.appendChild(card);
-    });
-  }
+      stopBtn.addEventListener('click', () => {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        document.querySelectorAll('.pattern-btn').forEach((el) => el.classList.remove('active'));
+        ws.send(JSON.stringify({
+          type: 'scheduled-command',
+          targets: 'all',
+          command: { mode: 'solid', color: '#000000' },
+          leadMs: 200,
+        }));
+        cueFeedback.textContent = 'Blackout sent to all sections.';
+      });
 
-  function sendColorForSection(sectionId, color) {
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    ws.send(JSON.stringify({
-      type: 'set-color',
-      updates: [{ sectionId, color }],
-    }));
-  }
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          try { await fetch('/api/logout', { method: 'POST' }); } catch { }
+          window.location.href = '/login';
+        });
+      }
 
-  applyAllBtn.addEventListener('click', () => {
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    const updates = sections.map((s) => ({
-      sectionId: s.id,
-      color: sectionColors[s.id] || '#000000',
-    }));
-    ws.send(JSON.stringify({ type: 'set-color', updates }));
-  });
-
-  leadMsSlider.addEventListener('input', () => {
-    leadMsLabel.textContent = `${leadMsSlider.value} ms`;
-  });
-  function currentLeadMs() { return Number(leadMsSlider.value); }
-
-  function currentSectionColors() {
-    const map = {};
-    sections.forEach((s) => { map[s.id] = sectionColors[s.id] || '#ff5a36'; });
-    return map;
-  }
-
-  const PATTERNS = [
-    {
-      id: 'solid',
-      name: 'Solid wash',
-      desc: 'Each section snaps to its own color at the same instant.',
-      build: () => ({ mode: 'solid' }),
-    },
-    {
-      id: 'strobe',
-      name: 'Strobe',
-      desc: 'Rapid flash between each section\'s color and black. Photosensitivity risk.',
-      build: () => ({ mode: 'strobe', intervalMs: 90, durationMs: 4000 }),
-    },
-    {
-      id: 'pulse',
-      name: 'Pulse / breathe',
-      desc: 'Smooth sine fade in and out.',
-      build: () => ({ mode: 'pulse', periodMs: 1800, durationMs: 9000 }),
-    },
-    {
-      id: 'heartbeat',
-      name: 'Heartbeat',
-      desc: 'Double-pulse "lub-dub" flash, repeating.',
-      build: () => ({ mode: 'heartbeat', periodMs: 1100, durationMs: 8800 }),
-    },
-    {
-      id: 'chase',
-      name: 'Chase wave',
-      desc: 'Sections light up in sequence around the venue, each in its own color.',
-      build: () => ({ mode: 'chase', order: sections.map(s => s.id), stepMs: 180, loops: 4 }),
-    },
-    {
-      id: 'bounce',
-      name: 'Color bounce',
-      desc: 'A point of light ping-pongs across sections.',
-      build: () => ({ mode: 'bounce', order: sections.map(s => s.id), stepMs: 160, loops: 3 }),
-    },
-    {
-      id: 'alternate',
-      name: 'Alternate (odd/even)',
-      desc: 'Odd and even sections alternate between their color and black.',
-      build: () => ({
-        mode: 'alternate',
-        colorB: '#000000',
-        order: sections.map(s => s.id), intervalMs: 300, durationMs: 6000,
-      }),
-    },
-    {
-      id: 'rainbow',
-      name: 'Rainbow cycle',
-      desc: 'Hue rotates continuously — overrides section colors for this pattern.',
-      build: () => ({ mode: 'rainbow', periodMs: 4000, durationMs: 12000 }),
-    },
-    {
-      id: 'sparkle',
-      name: 'Random sparkle',
-      desc: 'Each phone flickers between its section color and white/black.',
-      build: () => ({ mode: 'sparkle', intervalMs: 220, durationMs: 8000 }),
-    },
-    {
-      id: 'countdown',
-      name: 'Countdown flash',
-      desc: 'Flashes N times, accelerating, then holds solid. Built for a drop.',
-      build: () => ({ mode: 'countdown', flashes: 5 }),
-    },
-    {
-      id: 'wave-reverse',
-      name: 'Directional wave ←',
-      desc: 'Chase in reverse order.',
-      build: () => ({
-        mode: 'chase', order: sections.map(s => s.id).reverse(), stepMs: 220, loops: 2,
-      }),
-    },
-    {
-      id: 'buildup',
-      name: 'Build-up fade',
-      desc: 'Slow fade from black to each section\'s color over 8 seconds.',
-      build: () => ({ mode: 'buildup', durationMs: 8000 }),
-    },
-  ];
-
-  PATTERNS.forEach((p) => {
-    const card = document.createElement('div');
-    card.className = 'pattern-card';
-    card.innerHTML = `<div class="pname">${p.name}</div><div class="pdesc">${p.desc}</div>`;
-    card.addEventListener('click', () => {
-      if (!ws || ws.readyState !== WebSocket.OPEN) return;
-      document.querySelectorAll('.pattern-card').forEach(c => c.classList.remove('firing'));
-      card.classList.add('firing');
-      ws.send(JSON.stringify({
-        type: 'scheduled-command',
-        targets: 'all',
-        command: p.build(),
-        sectionColors: currentSectionColors(),
-        leadMs: currentLeadMs(),
-      }));
-      setTimeout(() => card.classList.remove('firing'), 600);
-    });
-    patternGrid.appendChild(card);
-  });
-
-  stopBtn.addEventListener('click', () => {
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    ws.send(JSON.stringify({
-      type: 'scheduled-command',
-      targets: 'all',
-      command: { mode: 'solid', color: '#000000' },
-      leadMs: 200,
-    }));
-  });
-
-  const logoutBtn = document.getElementById('logout-btn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      try { await fetch('/api/logout', { method: 'POST' }); } catch {}
-      window.location.href = '/login';
-    });
-  }
-
-  loadConfig();
-})();
-</script>
+      initMasterSwatches();
+      renderColorGrid();
+      loadConfig();
+    })();
+  </script>
 </body>
+
 </html>

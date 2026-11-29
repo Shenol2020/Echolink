@@ -1,357 +1,969 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Crowd Lights — Session Setup</title>
-<script src="/qrcode.min.js"></script>
-<style>
-  :root {
-    --bg: #0b0d10;
-    --panel: #14171c;
-    --line: #262b33;
-    --text: #e8eaed;
-    --muted: #8a909c;
-    --accent: #ff5a36;
-    --accent-dim: #7a2c1c;
-    --mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
-    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    min-height: 100vh;
-    padding: 32px 20px 80px;
-  }
-  .wrap { max-width: 920px; margin: 0 auto; }
-  .eyebrow {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 8px;
-  }
-  h1 {
-    font-size: 32px;
-    font-weight: 700;
-    margin: 0 0 6px;
-    letter-spacing: -0.01em;
-  }
-  .sub { color: var(--muted); font-size: 15px; margin-bottom: 36px; }
-
-  .setup-card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 28px;
-    display: flex;
-    align-items: flex-end;
-    gap: 20px;
-    flex-wrap: wrap;
-  }
-  .field label {
-    display: block;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .field input {
-    background: #0b0d10;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    color: var(--text);
-    font-size: 20px;
-    font-family: var(--mono);
-    padding: 10px 14px;
-    width: 110px;
-  }
-  .field input:focus { outline: none; border-color: var(--accent); }
-  .presets { display: flex; gap: 8px; }
-  .preset-btn {
-    background: transparent;
-    border: 1px solid var(--line);
-    color: var(--muted);
-    border-radius: 8px;
-    padding: 9px 14px;
-    font-family: var(--mono);
-    font-size: 13px;
-    cursor: pointer;
-    transition: border-color .15s, color .15s;
-  }
-  .preset-btn:hover { border-color: var(--accent); color: var(--text); }
-  .generate-btn {
-    margin-left: auto;
-    background: var(--accent);
-    color: #1a0a05;
-    border: none;
-    border-radius: 8px;
-    padding: 12px 22px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-    transition: filter .15s;
-  }
-  .generate-btn:hover { filter: brightness(1.08); }
-  .generate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .status-line {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 14px;
-    min-height: 16px;
-  }
-  .status-line.connected { color: #4caf7d; }
-  .status-line.error { color: #ff5a5a; }
-
-  .grid {
-    margin-top: 40px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-  }
-  .qr-card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 18px;
-    text-align: center;
-  }
-  .qr-card .section-name {
-    font-weight: 700;
-    font-size: 15px;
-    margin-bottom: 2px;
-  }
-  .qr-card .section-id {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 14px;
-  }
-  .qr-canvas-wrap {
-    background: #fff;
-    border-radius: 8px;
-    padding: 10px;
-    display: inline-block;
-  }
-  .qr-link {
-    display: block;
-    margin-top: 12px;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
-    word-break: break-all;
-    text-decoration: none;
-  }
-  .qr-link:hover { color: var(--accent); }
-
-  .next-bar {
-    margin-top: 40px;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--panel);
-    border: 1px solid var(--accent-dim);
-    border-radius: 14px;
-    padding: 20px 24px;
-  }
-  .next-bar.visible { display: flex; }
-  .next-bar p { margin: 0; color: var(--muted); font-size: 14px; }
-  .next-bar a {
-    background: var(--accent);
-    color: #1a0a05;
-    text-decoration: none;
-    font-weight: 700;
-    padding: 12px 22px;
-    border-radius: 8px;
-    font-size: 14px;
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <div class="eyebrow">Crowd Lights · Session Setup</div>
-    <a href="/login" id="logout-btn" style="color:var(--muted);font-family:var(--mono);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:6px;">Log out</a>
-  </div>
-  <h1>How many sections tonight?</h1>
-  <p class="sub">Each section gets its own QR code. Point a section of the crowd at the matching code — their phones become that section's light panel.</p>
-
-  <div class="setup-card">
-    <div class="field">
-      <label for="count-input">Sections</label>
-      <input id="count-input" type="number" min="1" max="50" value="4" />
-    </div>
-    <div class="presets">
-      <button class="preset-btn" data-count="1">1 · Single</button>
-      <button class="preset-btn" data-count="2">2 · L / R</button>
-      <button class="preset-btn" data-count="4">4 · F/R/L/R</button>
-    </div>
-    <button class="generate-btn" id="generate-btn">Generate QR codes</button>
-  </div>
-  <div class="status-line" id="status-line">Not connected.</div>
-
-  <div class="grid" id="qr-grid"></div>
-
-  <div class="next-bar" id="next-bar">
-    <p>Session is live. Open the control panel to start sending colors.</p>
-    <a href="/control">Open control panel →</a>
-  </div>
-</div>
-
-<script>
-(function () {
-  const statusLine = document.getElementById('status-line');
-  const countInput = document.getElementById('count-input');
-  const generateBtn = document.getElementById('generate-btn');
-  const qrGrid = document.getElementById('qr-grid');
-  const nextBar = document.getElementById('next-bar');
-
-  let wsUrl     = null;
-  let publicUrl = null;
-  let ws;
-  let reconnectAttempts = 0;
-  let reconnectTimer = null;
-
-  document.querySelectorAll('.preset-btn').forEach(btn => {
-    btn.addEventListener('click', () => { countInput.value = btn.dataset.count; });
-  });
-
-  async function loadConfig() {
-    try {
-      const res = await fetch('/config');
-      const cfg = await res.json();
-      wsUrl     = cfg.wsUrl;
-      publicUrl = cfg.publicUrl;
-    } catch {
-      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      wsUrl     = `${proto}://${location.host}/ws`;
-      publicUrl = `${location.protocol}//${location.host}`;
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EchoLink — Session Setup</title>
+  <script src="/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0D0D0D;
+      --surface: #171717;
+      --border: #2E2E2E;
+      --border-strong: #404040;
+      --text: #FAFAFA;
+      --muted: #8A8A8A;
+      --accent: #EF4444;
+      --accent-hover: #DC2626;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --ok: #22C55E;
+      --danger: #EF4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    connect();
-  }
 
-  function scheduleReconnect() {
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    reconnectAttempts++;
-    const base = Math.min(1000 * Math.pow(1.5, reconnectAttempts - 1), 15000);
-    const jitter = Math.floor(Math.random() * 500);
-    const delay = Math.round(base + jitter);
-    statusLine.textContent = `Disconnected. Retrying (#${reconnectAttempts} in ${(delay / 1000).toFixed(1)}s)…`;
-    statusLine.className   = 'status-line error';
-    generateBtn.disabled   = true;
-    reconnectTimer = setTimeout(connect, delay);
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  function connect() {
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    ws = new WebSocket(wsUrl);
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    ws.addEventListener('open', () => {
-      reconnectAttempts = 0;
-      statusLine.textContent = 'Connected to server.';
-      statusLine.className   = 'status-line connected';
-      generateBtn.disabled   = false;
-      ws.send(JSON.stringify({ type: 'operator-auth' }));
-    });
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
 
-    ws.addEventListener('close', () => {
-      scheduleReconnect();
-    });
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
 
-    ws.addEventListener('error', () => {
-      statusLine.textContent = 'Connection error.';
-      statusLine.className   = 'status-line error';
-    });
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
 
-    ws.addEventListener('message', (event) => {
-      const msg = JSON.parse(event.data);
-      if (msg.type === 'sections-ready') {
-        renderQRCodes(msg.sections);
-        nextBar.classList.add('visible');
-        statusLine.textContent = `${msg.count} section(s) initialized.`;
-        statusLine.className   = 'status-line connected';
-      } else if (msg.type === 'error') {
-        statusLine.textContent = msg.message;
-        statusLine.className   = 'status-line error';
-        if (msg.message && msg.message.toLowerCase().includes('unauthorized')) {
-          setTimeout(() => { window.location.href = '/login?redirect=' + encodeURIComponent(location.pathname); }, 1500);
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .nav-link.active {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .conn-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .conn-status.connected {
+      color: var(--text);
+    }
+
+    .conn-status.connected .conn-dot {
+      background: var(--ok);
+    }
+
+    .conn-status.error {
+      color: var(--danger);
+    }
+
+    .conn-status.error .conn-dot {
+      background: var(--danger);
+    }
+
+    .signout-btn {
+      height: 34px;
+      padding: 0 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .signout-btn:hover {
+      background: var(--bg);
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .page-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 560px;
+    }
+
+    .primary-link,
+    .generate-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 24px;
+      margin: 0;
+      border: 1px solid #DC2626;
+      border-radius: 500px;
+      overflow: hidden;
+      background: #66ff66;
+      color: #FAFAFA;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03rem;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .primary-link span,
+    .generate-btn span {
+      position: relative;
+      z-index: 10;
+      transition: color 0.4s;
+    }
+
+    .primary-link:hover span,
+    .generate-btn:hover:not(:disabled) span {
+      color: #0D0D0D;
+    }
+
+    .primary-link::before,
+    .generate-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -10%;
+      width: 120%;
+      height: 100%;
+      z-index: 0;
+      background: #EF4444;
+      transform: skew(30deg);
+      transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
+    }
+
+    .primary-link:hover::before,
+    .generate-btn:hover:not(:disabled)::before {
+      transform: translate3d(100%, 0, 0);
+    }
+
+    .primary-link:hover,
+    .generate-btn:hover:not(:disabled) {
+      border-color: #66ff66;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .panel-desc {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .setup-controls {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .field input {
+      width: 112px;
+      height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      padding: 0 12px;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      height: 44px;
+      padding: 0 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--text);
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .generate-btn {
+      margin-left: auto;
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    .status-line.connected {
+      color: var(--ok);
+    }
+
+    .status-line.error {
+      color: var(--danger);
+    }
+
+    .sections-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sections-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .secondary-btn {
+      position: relative;
+      display: inline-block;
+      padding: 10px 20px;
+      text-align: center;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      color: #66ff66;
+      background: transparent;
+      cursor: pointer;
+      transition: ease-out 0.5s;
+      border: 2px solid #66ff66;
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 0 #66ff66;
+    }
+
+    .secondary-btn:hover {
+      color: #0D0D0D;
+      box-shadow: inset 0 -100px 0 0 #66ff66;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.9);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .qr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .qr-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .section-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .section-id {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .color-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .qr-canvas-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      align-self: center;
+      margin-bottom: 16px;
+      line-height: 0;
+    }
+
+    .qr-actions {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .qr-link {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .qr-link:hover {
+      text-decoration: underline;
+    }
+
+    .copy-btn {
+      height: 30px;
+      padding: 0 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .metrics-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .generate-btn {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .topbar-inner {
+        padding: 12px 16px;
+      }
+
+      .nav-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+
+      .wrap {
+        padding: 24px 16px 64px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #0D0D0D;
+      }
+
+      .topbar,
+      .page-header,
+      .metrics-strip,
+      .panel,
+      .sections-header button,
+      .copy-btn {
+        display: none !important;
+      }
+
+      .wrap {
+        padding: 0;
+        max-width: none;
+      }
+
+      .qr-card {
+        break-inside: avoid;
+        background: #ffffff;
+        color: #0D0D0D;
+        border: 1px solid #d1d5db;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-group">
+        <a href="/dashboard" class="brand">EchoLink</a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/dashboard" class="nav-link active" aria-current="page">Setup &amp; Status</a>
+          <a href="/control" class="nav-link">Lighting Control</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <div class="conn-status" id="conn-status">
+          <span class="conn-dot"></span>
+          <span id="conn-text">Connecting...</span>
+        </div>
+        <a href="/login" id="logout-btn" class="signout-btn">Sign out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-header">
+      <div>
+        <h1>Session Setup</h1>
+      </div>
+      <a href="/control" class="primary-link" id="open-control-btn"><span>Open lighting control</span></a>
+    </div>
+
+    <div class="metrics-strip">
+      <div class="metric-card">
+        <div class="metric-label">Active sections</div>
+        <div class="metric-value" id="metric-sections">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Connected screens</div>
+        <div class="metric-value" id="metric-devices">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Sync server</div>
+        <div class="metric-value" id="metric-health">Connecting</div>
+      </div>
+    </div>
+
+    <section class="panel" aria-labelledby="setup-heading">
+      <h2 class="panel-title" id="setup-heading">Configure sections</h2>
+      <p class="panel-desc" id="setup-desc">Choose how many lighting zones to divide the venue into (1 to 50).</p>
+
+      <div class="setup-controls">
+        <div class="field">
+          <label for="count-input">Sections</label>
+          <input id="count-input" type="number" min="1" max="50" value="4" />
+        </div>
+        <div class="presets" role="group" aria-label="Section presets">
+          <button type="button" class="preset-btn" data-count="1">1 · Single</button>
+          <button type="button" class="preset-btn" data-count="2">2 · Left / Right</button>
+          <button type="button" class="preset-btn" data-count="4">4 · Front / Rear / L / R</button>
+          <button type="button" class="preset-btn" data-count="8">8 · Zones</button>
+        </div>
+        <button type="button" class="generate-btn" id="generate-btn" disabled><span>Generate QR codes</span></button>
+      </div>
+      <div class="status-line" id="status-line" role="status" aria-live="polite">Connecting to server...</div>
+    </section>
+
+    <section id="sections-area" aria-labelledby="sections-heading">
+      <div class="sections-header" id="sections-header" style="display:none;">
+        <h2 id="sections-heading">Venue QR codes &amp; section health</h2>
+        <button type="button" class="secondary-btn" id="print-btn">Print QR cards</button>
+      </div>
+      <div class="grid" id="qr-grid"></div>
+      <div class="empty-state" id="empty-state">
+        <p>No active session yet. Select a section count above and click Generate QR codes.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const connStatus = document.getElementById('conn-status');
+      const connText = document.getElementById('conn-text');
+      const statusLine = document.getElementById('status-line');
+      const countInput = document.getElementById('count-input');
+      const generateBtn = document.getElementById('generate-btn');
+      const generateBtnLabel = generateBtn.querySelector('span');
+      const qrGrid = document.getElementById('qr-grid');
+      const emptyState = document.getElementById('empty-state');
+      const sectionsHeader = document.getElementById('sections-header');
+      const printBtn = document.getElementById('print-btn');
+      const setupDesc = document.getElementById('setup-desc');
+
+      const metricSections = document.getElementById('metric-sections');
+      const metricDevices = document.getElementById('metric-devices');
+      const metricHealth = document.getElementById('metric-health');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      let wsUrl = null;
+      let publicUrl = null;
+      let ws;
+      let reconnectAttempts = 0;
+      let reconnectTimer = null;
+      let currentSections = [];
+
+      function syncPresetHighlight() {
+        const val = String(countInput.value);
+        presetBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.count === val);
+        });
+      }
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          countInput.value = btn.dataset.count;
+          syncPresetHighlight();
+        });
+      });
+
+      countInput.addEventListener('input', syncPresetHighlight);
+      syncPresetHighlight();
+
+      if (printBtn) {
+        printBtn.addEventListener('click', () => window.print());
+      }
+
+      function setConnectionState(state, label, healthText) {
+        connStatus.className = 'conn-status' + (state ? ` ${state}` : '');
+        connText.textContent = label;
+        metricHealth.textContent = healthText;
+      }
+
+      function updateMetrics(sections) {
+        const list = Array.isArray(sections) ? sections : [];
+        const totalDevices = list.reduce((sum, s) => sum + (Number(s.connected) || 0), 0);
+        metricSections.textContent = String(list.length);
+        metricDevices.textContent = totalDevices.toLocaleString();
+
+        if (totalDevices > 0) {
+          setupDesc.textContent = `${totalDevices.toLocaleString()} attendee screens are currently live.`;
+        } else {
+          setupDesc.textContent = 'Choose how many lighting zones need.';
         }
       }
-    });
-  }
 
-  generateBtn.addEventListener('click', () => {
-    const count = Math.max(1, Math.min(50, parseInt(countInput.value, 10) || 1));
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: 'init-sections', count }));
-    }
-  });
-
-  function renderQRCodes(sections) {
-    qrGrid.innerHTML = '';
-    const baseUrl = `${publicUrl}/phone`;
-
-    sections.forEach((section) => {
-      const url = `${baseUrl}?section=${section.id}`;
-
-      const card    = document.createElement('div');
-      card.className = 'qr-card';
-
-      const name    = document.createElement('div');
-      name.className = 'section-name';
-      name.textContent = section.name;
-
-      const idLabel    = document.createElement('div');
-      idLabel.className = 'section-id';
-      idLabel.textContent = `SECTION ${section.id}`;
-
-      const qrWrap    = document.createElement('div');
-      qrWrap.className = 'qr-canvas-wrap';
-
-      const link    = document.createElement('a');
-      link.className = 'qr-link';
-      link.href      = url;
-      link.textContent = url.replace(/^https?:\/\//, '');
-      link.target    = '_blank';
-
-      card.appendChild(name);
-      card.appendChild(idLabel);
-      card.appendChild(qrWrap);
-      card.appendChild(link);
-      qrGrid.appendChild(card);
-
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(qrWrap, {
-          text: url,
-          width: 160, height: 160,
-          colorDark: '#0b0d10', colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M,
-        });
-      } else {
-        qrWrap.innerHTML = '<div style="padding:24px 8px;font-size:11px;color:#ff5a36;text-align:center;">QR library offline.<br>Use link below.</div>';
+      async function loadConfig() {
+        try {
+          const res = await fetch('/config');
+          const cfg = await res.json();
+          wsUrl = cfg.wsUrl;
+          publicUrl = cfg.publicUrl;
+        } catch {
+          const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+          wsUrl = `${proto}://${location.host}/ws`;
+          publicUrl = `${location.protocol}//${location.host}`;
+        }
+        connect();
       }
-    });
-  }
 
-  const logoutBtn = document.getElementById('logout-btn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      try { await fetch('/api/logout', { method: 'POST' }); } catch {}
-      window.location.href = '/login';
-    });
-  }
+      function scheduleReconnect() {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectAttempts++;
+        const base = Math.min(1000 * Math.pow(1.5, reconnectAttempts - 1), 15000);
+        const jitter = Math.floor(Math.random() * 500);
+        const delay = Math.round(base + jitter);
+        const msg = `Disconnected. Retrying in ${(delay / 1000).toFixed(1)}s...`;
+        setConnectionState('error', msg, 'Reconnecting');
+        statusLine.textContent = msg;
+        statusLine.className = 'status-line error';
+        generateBtn.disabled = true;
+        reconnectTimer = setTimeout(connect, delay);
+      }
 
-  loadConfig();
-})();
-</script>
+      function connect() {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        ws = new WebSocket(wsUrl);
+
+        ws.addEventListener('open', () => {
+          reconnectAttempts = 0;
+          setConnectionState('connected', 'Connected', 'Online');
+          statusLine.textContent = 'Connected. Ready to configure sections.';
+          statusLine.className = 'status-line connected';
+          generateBtn.disabled = false;
+          ws.send(JSON.stringify({ type: 'operator-auth' }));
+        });
+
+        ws.addEventListener('close', () => {
+          scheduleReconnect();
+        });
+
+        ws.addEventListener('error', () => {
+          setConnectionState('error', 'Connection error', 'Offline');
+          statusLine.textContent = 'Unable to connect to WebSocket server.';
+          statusLine.className = 'status-line error';
+        });
+
+        ws.addEventListener('message', (event) => {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'sections-ready') {
+            currentSections = msg.sections || [];
+            updateMetrics(currentSections);
+            if (currentSections.length > 0) {
+              countInput.value = String(currentSections.length);
+              syncPresetHighlight();
+              renderQRCodes(currentSections);
+              statusLine.textContent = `${msg.count} section${msg.count === 1 ? '' : 's'} active.`;
+              statusLine.className = 'status-line connected';
+            } else {
+              clearQRCodes();
+              statusLine.textContent = 'Connected. No sections active yet.';
+              statusLine.className = 'status-line';
+            }
+            generateBtn.disabled = false;
+            generateBtnLabel.textContent = currentSections.length > 0 ? 'Update sections' : 'Generate QR codes';
+          } else if (msg.type === 'section-update') {
+            currentSections = msg.sections || [];
+            updateMetrics(currentSections);
+            updateSectionCards(currentSections);
+          } else if (msg.type === 'error') {
+            statusLine.textContent = msg.message;
+            statusLine.className = 'status-line error';
+            generateBtn.disabled = false;
+            if (msg.message && msg.message.toLowerCase().includes('unauthorized')) {
+              setTimeout(() => { window.location.href = '/login?redirect=' + encodeURIComponent(location.pathname); }, 1500);
+            }
+          }
+        });
+      }
+
+      generateBtn.addEventListener('click', () => {
+        const count = Math.max(1, Math.min(50, parseInt(countInput.value, 10) || 1));
+        countInput.value = String(count);
+        syncPresetHighlight();
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          generateBtn.disabled = true;
+          generateBtnLabel.textContent = 'Generating...';
+          ws.send(JSON.stringify({ type: 'init-sections', count }));
+        }
+      });
+
+      function clearQRCodes() {
+        qrGrid.innerHTML = '';
+        sectionsHeader.style.display = 'none';
+        emptyState.style.display = 'block';
+      }
+
+      function updateSectionCards(sections) {
+        sections.forEach((section) => {
+          const card = qrGrid.querySelector(`.qr-card[data-section-id="${section.id}"]`);
+          if (!card) return;
+          const countText = card.querySelector('.section-count-text');
+          const colorDot = card.querySelector('.color-dot');
+          if (countText) countText.textContent = `${Number(section.connected || 0).toLocaleString()} online`;
+          if (colorDot) colorDot.style.backgroundColor = section.lastColor || '#000000';
+        });
+      }
+
+      function renderQRCodes(sections) {
+        qrGrid.innerHTML = '';
+        emptyState.style.display = 'none';
+        sectionsHeader.style.display = 'flex';
+        const baseUrl = `${publicUrl}/phone`;
+
+        sections.forEach((section) => {
+          const url = `${baseUrl}?section=${section.id}`;
+
+          const card = document.createElement('div');
+          card.className = 'qr-card';
+          card.dataset.sectionId = String(section.id);
+
+          const top = document.createElement('div');
+          top.className = 'qr-card-top';
+
+          const titleWrap = document.createElement('div');
+          const nameEl = document.createElement('div');
+          nameEl.className = 'section-name';
+          nameEl.textContent = section.name;
+
+          const idEl = document.createElement('div');
+          idEl.className = 'section-id';
+          idEl.textContent = `Section ${section.id}`;
+
+          titleWrap.appendChild(nameEl);
+          titleWrap.appendChild(idEl);
+
+          const countWrap = document.createElement('div');
+          countWrap.className = 'section-count';
+
+          const colorDot = document.createElement('span');
+          colorDot.className = 'color-dot';
+          colorDot.style.backgroundColor = section.lastColor || '#000000';
+
+          const countText = document.createElement('span');
+          countText.className = 'section-count-text';
+          countText.textContent = `${Number(section.connected || 0).toLocaleString()} online`;
+
+          countWrap.appendChild(colorDot);
+          countWrap.appendChild(countText);
+
+          top.appendChild(titleWrap);
+          top.appendChild(countWrap);
+
+          const qrWrap = document.createElement('div');
+          qrWrap.className = 'qr-canvas-wrap';
+
+          const actions = document.createElement('div');
+          actions.className = 'qr-actions';
+
+          const link = document.createElement('a');
+          link.className = 'qr-link';
+          link.href = url;
+          link.textContent = url.replace(/^https?:\/\//, '');
+          link.target = '_blank';
+          link.rel = 'noopener';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'copy-btn';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(url);
+              copyBtn.textContent = 'Copied';
+              setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+            } catch {
+              copyBtn.textContent = 'Failed';
+              setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+            }
+          });
+
+          actions.appendChild(link);
+          actions.appendChild(copyBtn);
+
+          card.appendChild(top);
+          card.appendChild(qrWrap);
+          card.appendChild(actions);
+          qrGrid.appendChild(card);
+
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(qrWrap, {
+              text: url,
+              width: 156,
+              height: 156,
+              colorDark: '#141619',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M,
+            });
+          } else {
+            qrWrap.innerHTML = '<div style="width:156px;height:156px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5c6370;text-align:center;">QR generator unavailable.<br>Use the link below.</div>';
+          }
+        });
+      }
+
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          try { await fetch('/api/logout', { method: 'POST' }); } catch { }
+          window.location.href = '/login';
+        });
+      }
+
+      loadConfig();
+    })();
+  </script>
 </body>
+
 </html>

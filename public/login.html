@@ -3,135 +3,207 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Crowd Lights — Operator Login</title>
+<title>EchoLink — Sign In</title>
 <style>
   :root {
-    --bg: #0b0d10;
-    --panel: #14171c;
-    --line: #262b33;
-    --text: #e8eaed;
-    --muted: #8a909c;
-    --accent: #ff5a36;
-    --accent-dim: #7a2c1c;
-    --mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
-    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --bg: #0D0D0D;
+    --surface: #171717;
+    --border: #2E2E2E;
+    --border-strong: #404040;
+    --text: #FAFAFA;
+    --muted: #8A8A8A;
+    --accent: #EF4444;
+    --accent-hover: #DC2626;
+    --danger: #EF4444;
+    --danger-bg: rgba(239, 68, 68, 0.1);
+    --danger-border: rgba(239, 68, 68, 0.35);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  * { box-sizing: border-box; }
+
+  * {
+    box-sizing: border-box;
+  }
+
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: var(--sans);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 24px;
+    -webkit-font-smoothing: antialiased;
   }
+
   .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
     padding: 36px 32px;
     width: 100%;
-    max-width: 420px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    max-width: 400px;
   }
-  .eyebrow {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 8px;
+
+  .brand {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 20px;
   }
+
   h1 {
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
     margin: 0 0 8px;
-    letter-spacing: -0.01em;
   }
-  p.sub {
+
+  .subtitle {
     color: var(--muted);
-    font-size: 13px;
-    margin: 0 0 24px;
-    line-height: 1.5;
+    font-size: 14px;
+    margin: 0 0 28px;
   }
+
   .field {
     margin-bottom: 20px;
   }
+
   label {
     display: block;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
     margin-bottom: 8px;
   }
-  input[type="password"] {
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  input[type="password"],
+  input[type="text"] {
     width: 100%;
-    background: #0b0d10;
-    border: 1px solid var(--line);
+    height: 46px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
     color: var(--text);
+    font-family: var(--font);
     font-size: 16px;
-    font-family: var(--mono);
-    padding: 12px 14px;
-    transition: border-color .15s;
+    padding: 0 68px 0 14px;
+    transition: border-color 0.15s ease;
   }
-  input[type="password"]:focus {
+
+  input:focus {
     outline: none;
     border-color: var(--accent);
   }
+
+  .toggle-btn {
+    position: absolute;
+    right: 6px;
+    height: 34px;
+    padding: 0 10px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .toggle-btn:hover {
+    color: var(--text);
+  }
+
   .submit-btn {
     width: 100%;
+    height: 46px;
     background: var(--accent);
-    color: #1a0a05;
+    color: #ffffff;
     border: none;
     border-radius: 8px;
-    padding: 13px 20px;
-    font-weight: 700;
-    font-size: 14px;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
-    transition: filter .15s;
+    transition: background-color 0.15s ease;
   }
-  .submit-btn:hover {
-    filter: brightness(1.08);
+
+  .submit-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
   }
+
   .submit-btn:disabled {
-    opacity: 0.5;
+    opacity: 0.6;
     cursor: not-allowed;
   }
+
   .error-msg {
-    color: #ff5a5a;
+    display: none;
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
     font-size: 13px;
-    margin-top: 14px;
-    min-height: 18px;
-    text-align: center;
+    line-height: 1.4;
+  }
+
+  .error-msg.visible {
+    display: block;
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 28px 22px;
+    }
   }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="eyebrow">EchoLink · Security</div>
-  <h1>Operator Console</h1>
-  <p class="sub">Enter your operator passcode to unlock lighting control and session setup.</p>
-  
+<main class="card">
+  <div class="brand">EchoLink</div>
+  <h1>Operator sign in</h1>
+  <p class="subtitle">Enter the operator passcode to manage sessions and lighting.</p>
+
   <form id="login-form">
     <div class="field">
       <label for="password">Passcode</label>
-      <input type="password" id="password" autocomplete="current-password" required placeholder="Enter operator passcode" autofocus />
+      <div class="input-wrap">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          autocomplete="current-password"
+          required
+          placeholder="Enter passcode"
+          autofocus
+        />
+        <button type="button" class="toggle-btn" id="toggle-vis" aria-label="Show passcode">Show</button>
+      </div>
     </div>
-    <button type="submit" class="submit-btn" id="submit-btn">Unlock Console →</button>
-    <div class="error-msg" id="error-msg"></div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">Sign in</button>
+    <div class="error-msg" id="error-msg" role="alert" aria-live="polite"></div>
   </form>
-</div>
+</main>
 
 <script>
-(function() {
+(function () {
   const form = document.getElementById('login-form');
   const passInput = document.getElementById('password');
+  const toggleBtn = document.getElementById('toggle-vis');
   const submitBtn = document.getElementById('submit-btn');
   const errorMsg = document.getElementById('error-msg');
 
@@ -144,13 +216,32 @@
     return '/dashboard';
   }
 
+  function showError(text) {
+    if (!text) {
+      errorMsg.textContent = '';
+      errorMsg.classList.remove('visible');
+      return;
+    }
+    errorMsg.textContent = text;
+    errorMsg.classList.add('visible');
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const isHidden = passInput.type === 'password';
+    passInput.type = isHidden ? 'text' : 'password';
+    toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+    toggleBtn.setAttribute('aria-label', isHidden ? 'Hide passcode' : 'Show passcode');
+    passInput.focus();
+  });
+
   const params = new URLSearchParams(window.location.search);
   const redirectTarget = sanitizeRedirect(params.get('redirect'));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    errorMsg.textContent = '';
+    showError('');
     submitBtn.disabled = true;
+    submitBtn.textContent = 'Signing in...';
 
     try {
       const res = await fetch('/api/login', {
@@ -162,14 +253,15 @@
       if (res.ok && data.success) {
         window.location.href = redirectTarget;
       } else {
-        errorMsg.textContent = data.message || 'Incorrect passcode. Access denied.';
+        showError(data.message || 'Incorrect passcode. Please try again.');
         passInput.focus();
         passInput.select();
       }
     } catch {
-      errorMsg.textContent = 'Server connection error. Please try again.';
+      showError('Unable to reach the server. Check your connection and try again.');
     } finally {
       submitBtn.disabled = false;
+      submitBtn.textContent = 'Sign in';
     }
   });
 })();
