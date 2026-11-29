@@ -182,6 +182,60 @@ scale-out (or B2+ with autoscale) for multi-instance.
 
 ---
 
+## Part 7 — Azure Linux VM & High-Concurrency Scaling (10,000+ Concurrent Spectators)
+
+For large stadium and arena events with up to 10,000+ concurrent spectator smartphones on a single Azure VM:
+
+### 7.1 Linux Kernel & Connection Tracking Tuning
+
+When handling 10,000 concurrent WebSockets, the default Linux connection tracking and file descriptor limits will drop connections. Run the automated script:
+
+```bash
+chmod +x setup-vm.sh
+sudo ./setup-vm.sh
+```
+
+This applies:
+- `net.netfilter.nf_conntrack_max = 131072` (expands tracking table from 7,168)
+- `net.core.somaxconn = 4096`
+- `net.ipv4.tcp_max_syn_backlog = 8192`
+- `net.ipv4.ip_local_port_range = 1024 65535`
+- 2 GB Swapfile (prevents OOM crashes on 1GB RAM VMs)
+- `worker_rlimit_nofile 65535` in limits.conf
+
+### 7.2 Nginx High-Concurrency Reverse Proxy
+
+Copy the production configuration:
+```bash
+sudo cp nginx/echolink.conf /etc/nginx/sites-available/echolink
+sudo ln -sf /etc/nginx/sites-available/echolink /etc/nginx/sites-enabled/echolink
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+### 7.3 Start with PM2 Cluster
+
+```bash
+npm run start:pm2
+pm2 save
+pm2 startup
+```
+
+### 7.4 Running the 10,000 Spectator Load Test
+
+To stress-test and verify concurrent WebSocket capacity:
+
+```bash
+# Inside the VM (loopback test)
+CLIENTS=10000 TARGET_URL=ws://127.0.0.1/ws node loadtest-10k.js
+
+# From an external load machine
+CLIENTS=10000 TARGET_URL=ws://YOUR_VM_IP/ws npm run loadtest
+```
+
+---
+
 ## Local development (quick reference)
 
 ```bash

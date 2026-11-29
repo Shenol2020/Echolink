@@ -93,7 +93,7 @@ wss.on('connection', (ws) => {
       if (section) {
         section.clients.delete(ws);
         redisModule.unsubscribeRoom(`section:${ws.sectionId}`);
-        stateModule.broadcastTelemetry();
+        stateModule.broadcastTelemetryThrottled();
       }
     }
   });
@@ -141,7 +141,7 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT',  () => gracefulShutdown('SIGINT'));
 
 if (!module.parent && !process.env._CLUSTER_WORKER) {
-  server.listen(config.PORT, () => {
+  server.listen(config.PORT, '0.0.0.0', 8192, () => {
     console.log(`Wristband server running`);
     console.log(`  Local:         http://localhost:${config.PORT}`);
     console.log(`  Public URL:    ${config.PUBLIC_URL}`);
