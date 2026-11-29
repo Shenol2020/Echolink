@@ -3,19 +3,43 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-<title>Crowd Lights</title>
+<title>EchoLink</title>
 <style>
-  html, body {
-    margin: 0; padding: 0;
-    width: 100%; height: 100%;
-    overflow: hidden;
-    background: #000;
+  :root {
+    --bg: #0D0D0D;
+    --surface: #171717;
+    --border: #2E2E2E;
+    --border-strong: #404040;
+    --text: #FAFAFA;
+    --muted: #8A8A8A;
+    --accent: #EF4444;
+    --accent-hover: #DC2626;
+    --danger: #EF4444;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
   #canvas {
     position: fixed;
     inset: 0;
-    background: #000;
+    background: #000000;
   }
+
   #overlay {
     position: fixed;
     inset: 0;
@@ -23,33 +47,165 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    color: rgba(255,255,255,0.55);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.78);
     text-align: center;
     padding: 24px;
     pointer-events: none;
     mix-blend-mode: difference;
+    transition: opacity 0.6s ease;
   }
+
   #overlay .section-label {
-    font-size: 13px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 16px;
     font-weight: 600;
+    letter-spacing: -0.01em;
   }
+
   #overlay .status {
-    font-family: 'SF Mono', Menlo, Consolas, monospace;
-    font-size: 11px;
-    opacity: 0.7;
+    font-size: 13px;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
   }
-  #overlay.dim { opacity: 0.25; transition: opacity 1.5s ease; }
+
+  #overlay.dim {
+    opacity: 0.14;
+  }
+
+  #overlay.hidden {
+    display: none;
+  }
+
+  #picker-view {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    color: var(--text);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  #picker-view.visible {
+    display: flex;
+  }
+
+  .picker-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .picker-brand {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .picker-card h1 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .picker-sub {
+    margin: 0 0 24px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .picker-error {
+    font-size: 13px;
+    color: var(--danger);
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .picker-error.visible {
+    display: block;
+  }
+
+  .section-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .section-join-btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
+  .section-join-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .section-join-meta {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .refresh-btn {
+    width: 100%;
+    height: 46px;
+    margin-top: 12px;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .refresh-btn:hover {
+    background: var(--accent-hover);
+  }
 </style>
 </head>
 <body>
 <div id="canvas"></div>
+
 <div id="overlay">
-  <div class="section-label" id="section-label">Connecting…</div>
-  <div class="status" id="status-label">—</div>
+  <div class="section-label" id="section-label">Connecting...</div>
+  <div class="status" id="status-label">Preparing screen sync</div>
+</div>
+
+<div id="picker-view" role="dialog" aria-labelledby="picker-heading">
+  <div class="picker-card">
+    <div class="picker-brand">EchoLink</div>
+    <h1 id="picker-heading">Join your section</h1>
+    <p class="picker-sub" id="picker-sub">Select your seating section to sync your screen with the show.</p>
+    <div class="picker-error" id="picker-error"></div>
+    <div class="section-list" id="section-list"></div>
+    <button type="button" class="refresh-btn" id="refresh-btn" style="display:none;">Refresh sections</button>
+  </div>
 </div>
 
 <script>
@@ -59,10 +215,17 @@
   const statusLabel = document.getElementById('status-label');
   const overlay = document.getElementById('overlay');
 
+  const pickerView = document.getElementById('picker-view');
+  const pickerSub = document.getElementById('picker-sub');
+  const pickerError = document.getElementById('picker-error');
+  const sectionList = document.getElementById('section-list');
+  const refreshBtn = document.getElementById('refresh-btn');
+
   const params = new URLSearchParams(location.search);
-  const sectionId = Number(params.get('section'));
+  let sectionId = Number(params.get('section'));
 
   let ws;
+  let wsUrlGlobal = null;
   let clockOffset = 0;
   let activeAnimation = null;
   let dimTimer = null;
@@ -79,6 +242,77 @@
     if (dimTimer) clearTimeout(dimTimer);
     dimTimer = setTimeout(() => overlay.classList.add('dim'), 4000);
   }
+
+  function showPicker(errorMsg) {
+    overlay.classList.add('hidden');
+    pickerView.classList.add('visible');
+    if (errorMsg) {
+      pickerError.textContent = errorMsg;
+      pickerError.classList.add('visible');
+    } else {
+      pickerError.textContent = '';
+      pickerError.classList.remove('visible');
+    }
+    loadAvailableSections();
+  }
+
+  function hidePicker() {
+    pickerView.classList.remove('visible');
+    overlay.classList.remove('hidden');
+  }
+
+  async function loadAvailableSections() {
+    sectionList.innerHTML = '';
+    pickerSub.textContent = 'Loading active sections...';
+    refreshBtn.style.display = 'none';
+    try {
+      const res = await fetch('/api/sections');
+      const data = await res.json();
+      const list = Array.isArray(data.sections) ? data.sections : [];
+      if (!list.length) {
+        pickerSub.textContent = 'No active session yet. Check again in a moment.';
+        refreshBtn.style.display = 'block';
+        return;
+      }
+      pickerSub.textContent = 'Select your seating section to sync your screen with the show.';
+      list.forEach((sec) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'section-join-btn';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = sec.name;
+
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'section-join-meta';
+        metaSpan.textContent = `Section ${sec.id}`;
+
+        btn.appendChild(nameSpan);
+        btn.appendChild(metaSpan);
+
+        btn.addEventListener('click', () => {
+          sectionId = Number(sec.id);
+          const nextUrl = `${location.pathname}?section=${sectionId}`;
+          history.replaceState(null, '', nextUrl);
+          hidePicker();
+          sectionLabel.textContent = sec.name;
+          setStatus('Joining section...');
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'phone-join', sectionId }));
+          } else if (wsUrlGlobal) {
+            connect(wsUrlGlobal);
+          }
+        });
+
+        sectionList.appendChild(btn);
+      });
+    } catch {
+      pickerSub.textContent = 'Unable to load sections right now.';
+      refreshBtn.style.display = 'block';
+    }
+  }
+
+  refreshBtn.addEventListener('click', loadAvailableSections);
 
   const workerSrc = `
     let syncIntervalId = null;
@@ -126,7 +360,7 @@
     const bestSample = syncSamples.reduce((best, cur) => (cur.rtt < best.rtt ? cur : best), syncSamples[0]);
     clockOffset = bestSample.theta;
 
-    setStatus(`synced · offset ${Math.round(clockOffset)}ms · rtt ${Math.max(0, bestSample.rtt)}ms`);
+    setStatus(`Synced · ${Math.max(0, Math.round(bestSample.rtt))} ms`);
   }
 
   function serverNow() {
@@ -143,6 +377,10 @@
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
       wsUrl = `${proto}://${location.host}/ws`;
     }
+    wsUrlGlobal = wsUrl;
+    if (!sectionId) {
+      showPicker();
+    }
     connect(wsUrl);
   }
 
@@ -152,8 +390,11 @@
     const base = Math.min(800 * Math.pow(1.5, reconnectAttempts - 1), 15000);
     const jitter = Math.floor(Math.random() * 500);
     const delay = Math.round(base + jitter);
-    sectionLabel.textContent = 'Disconnected';
-    setStatus(`Reconnecting (#${reconnectAttempts} in ${(delay / 1000).toFixed(1)}s)…`);
+    if (sectionId) {
+      overlay.classList.remove('dim');
+      sectionLabel.textContent = 'Connection lost';
+      setStatus(`Reconnecting in ${(delay / 1000).toFixed(1)}s...`);
+    }
     reconnectTimer = setTimeout(() => connect(wsUrl), delay);
   }
 
@@ -164,8 +405,6 @@
     ws.addEventListener('open', () => {
       reconnectAttempts = 0;
       if (!sectionId) {
-        sectionLabel.textContent = 'No section specified';
-        setStatus('Scan a valid section QR code.');
         return;
       }
       ws.send(JSON.stringify({ type: 'phone-join', sectionId }));
@@ -183,8 +422,10 @@
       const msg = JSON.parse(event.data);
       switch (msg.type) {
         case 'phone-joined':
+          hidePicker();
           sectionLabel.textContent = msg.sectionName;
-          canvas.style.backgroundColor = msg.currentColor || '#000';
+          setStatus('Syncing clock...');
+          canvas.style.backgroundColor = msg.currentColor || '#000000';
           worker.postMessage({ type: 'start' });
           resetDimTimer();
           requestWakeLock();
@@ -201,7 +442,7 @@
           scheduleExecution(msg.command, msg.targetTime);
           break;
         case 'error':
-          sectionLabel.textContent = msg.message;
+          showPicker(msg.message || 'Section unavailable. Choose an active section below.');
           break;
       }
     });
@@ -316,7 +557,7 @@
         break;
 
       case 'sparkle': {
-        const secColor = cmd.color || '#ff5a36';
+        const secColor = cmd.color || '#ef4444';
         const palette = (Array.isArray(cmd.palette) && cmd.palette.length > 0)
           ? cmd.palette
           : [secColor, '#ffffff', '#000000', secColor];
@@ -396,7 +637,7 @@
   function hexToRgb(hex) {
     const clean = hex.replace('#', '');
     const bigint = parseInt(clean.length === 3
-      ? clean.split('').map(c => c + c).join('')
+      ? clean.split('').map((c) => c + c).join('')
       : clean, 16);
     return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
   }
